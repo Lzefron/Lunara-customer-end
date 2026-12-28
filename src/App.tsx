@@ -9,6 +9,9 @@ import type { Catalog, Product } from './types'
 
 const FACEBOOK = 'https://www.facebook.com/profile.php?id=61562364925221'
 const INSTAGRAM = 'https://www.instagram.com/lunara_bd/'
+const homeTitle = document.title
+const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')!
+const homeDescription = description.content
 
 function readSaved(): string[] {
   try { const value = JSON.parse(localStorage.getItem('lunara-plan') ?? '[]'); return Array.isArray(value) ? value.filter(id => typeof id === 'string') : [] } catch { return [] }
@@ -131,6 +134,12 @@ export default function App() {
   }, [catalog.products, categories, visit])
   const unavailableCount = savedIds.filter(id => !catalog.products.some(p => p.id === id)).length
   const selected = catalog.products.find(p => p.id === selectedId)
+  useEffect(() => {
+    document.title = selected ? `${selected.name} | Lunara Bangladesh` : homeTitle
+    description.content = selected
+      ? [selected.name, selected.sell_price > 0 && money(selected.sell_price), selected.description || selected.subcategory, 'Lunara Bangladesh'].filter(Boolean).join(' · ')
+      : homeDescription
+  }, [selected])
   const browseKey = JSON.stringify(['browse', category, subcategory, query, available, color, budget, size])
   const products = useMemo(() => {
     const source = view === 'plan' ? savedProducts : catalog.products
@@ -183,6 +192,8 @@ export default function App() {
   }
 
   return <>
+    <link rel="canonical" href={selectedId ? `https://lunarabd.online/?product=${encodeURIComponent(selectedId)}` : 'https://lunarabd.online/'} />
+    {selectedId && loaded && !error && !selected && <meta name="robots" content="noindex" />}
     <div className="announcement"><span>A little lovely, every day.</span><span>CURATED IN BANGLADESH <span aria-hidden="true">✧</span></span></div>
     <header className="header"><div className="header-inner"><button className="wordmark" onClick={() => navigate('feed')} aria-label="Lunara home">lunara<span>✧</span></button>
       <nav className="main-nav" aria-label="Main navigation"><button className={view === 'feed' ? 'active' : ''} onClick={() => navigate('feed')}>Discover</button><button className={view === 'catalog' ? 'active' : ''} onClick={() => navigate('catalog')}>Explore collection</button><a href={INSTAGRAM} target="_blank" rel="noreferrer">Our Instagram ↗</a></nav>

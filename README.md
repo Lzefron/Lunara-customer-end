@@ -21,9 +21,11 @@ Facebook/Instagram links belong to Lunara. No orders are submitted by this app.
 ## Free business hosting on Cloudflare Pages
 
 The production site uses Cloudflare Pages' free static hosting, with a provided
-`pages.dev` address. Run `npm ci` and `npm run build`, then upload the contents of
+`pages.dev` address. Run `npm ci` and `npm run build:pages`, then upload the contents of
 `dist/` (or a ZIP containing them) using Pages' direct-upload dashboard. Product
 updates come from Manager through Supabase and require no new website deployment.
+The Pages build includes a sitemap at `https://lunarabd.online/sitemap.xml` that
+lists published products and falls back to the homepage during a catalog outage.
 Source-code changes need a new upload. The build defaults to the public project
 connection in `wrangler.json`; optional VITE_* variables override it for testing.
 

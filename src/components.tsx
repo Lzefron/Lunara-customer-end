@@ -72,7 +72,12 @@ export function ProductCard({ product, saved, onSave, onOpen }: { product: Produ
       {product.featured && <span className="product-badge">Lunara pick</span>}
       <button className={`save-button ${saved ? 'saved' : ''}`} aria-label={`${saved ? 'Remove' : 'Save'} ${product.name}`} aria-pressed={saved} onClick={onSave}><Icon name="heart" size={20}/></button>
     </div>
-    <div className="product-info"><span className="product-category">{product.subcategory || product.category}</span><button className="product-name" onClick={onOpen}>{product.name}</button>
+    <div className="product-info"><span className="product-category">{product.subcategory || product.category}</span>
+      <a className="product-name" href={`/?product=${encodeURIComponent(product.id)}`} onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+        event.preventDefault()
+        onOpen()
+      }}>{product.name}</a>
       <div className="price-row"><strong>{money(product.sell_price)}</strong><span className={product.available ? 'availability' : 'availability unavailable'}><i/>{product.available ? 'Available' : 'Sold out'}</span></div>
       {product.colors.length > 0 && <p className="color-note">{product.colors.slice(0, 3).join(' · ')}{product.colors.length > 3 ? ` +${product.colors.length - 3}` : ''}</p>}
     </div>
