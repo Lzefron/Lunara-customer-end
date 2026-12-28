@@ -36,19 +36,95 @@ function Modal({ children, title, onClose }: { children: React.ReactNode; title:
   </dialog>
 }
 
+const photoTypes = [['all', 'All photos'], ['variant', 'Colors & designs'], ['real', 'Real photos']] as const
+
+function ProductGallery({ product }: { product: Product }) {
+  const [kind, setKind] = useState<string>('all')
+  const [selectedId, setSelectedId] = useState<string>()
+  const rail = useRef<HTMLDivElement>(null)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const photos = product.photos
+  const tabs = photoTypes.filter(([type]) => type === 'all' || photos.some(p => p.kind === type))
+  const activeKind = tabs.some(([type]) => type === kind) ? kind : 'all'
+  const gallery = photos.map((photo, index) => ({ ...photo, index }))
+    .filter(p => activeKind === 'all' || p.kind === activeKind)
+  const position = Math.max(0, gallery.findIndex(p => p.id === selectedId))
+  const current = gallery[position]
+  const multiple = gallery.length > 1
+  const caption = [current?.label, current?.color, current?.size, current?.design].filter(Boolean).join(' · ')
+
+  function move(step: number) {
+    if (multiple) setSelectedId(gallery[(position + step + gallery.length) % gallery.length].id)
+  }
+
+  // Reveal the selected thumbnail without scrolling the dialog or the page.
+  useEffect(() => {
+    const strip = rail.current
+    const item = strip?.children[position]
+    if (!strip || !item) return
+    const reveal = () => {
+      const { left, right } = strip.getBoundingClientRect()
+      const rect = item.getBoundingClientRect()
+      if (rect.left < left) strip.scrollLeft += rect.left - left
+      else if (rect.right > right) strip.scrollLeft += rect.right - right
+    }
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(strip)
+    return () => observer.disconnect()
+  }, [position, activeKind, current?.id, multiple])
+
+  return <div className="product-gallery" role="group" aria-label="Product photos" onKeyDown={event => {
+    if (!multiple || event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      move(event.key === 'ArrowLeft' ? -1 : 1)
+    }
+  }}>
+    <div className="gallery-stage"
+      onTouchStart={event => {
+        const touch = event.touches[0]
+        swipe.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null
+      }}
+      onTouchCancel={() => { swipe.current = null }}
+      onTouchEnd={event => {
+        const start = swipe.current
+        swipe.current = null
+        if (!start || event.touches.length) return
+        const dx = event.changedTouches[0].clientX - start.x
+        const dy = event.changedTouches[0].clientY - start.y
+        if (Math.abs(dx) > 42 && Math.abs(dx) > 1.5 * Math.abs(dy)) move(dx < 0 ? 1 : -1)
+      }}>
+      <ProductImage product={product} full index={current?.index ?? 0}/>
+    </div>
+    {tabs.length > 1 && <div className="gallery-tabs" role="group" aria-label="Photo types">
+      {tabs.map(([type, label]) => <button key={type} className={activeKind === type ? 'active' : ''}
+        aria-pressed={activeKind === type} onClick={() => { setKind(type); setSelectedId(undefined) }}>{label}</button>)}
+    </div>}
+    {multiple && <div className="gallery-controls">
+      <button className="gallery-arrow" aria-label="Previous photo" onClick={() => move(-1)}><Icon name="arrow" size={18}/></button>
+      <div className="gallery-options" ref={rail}>
+        {gallery.map((p, i) => <button key={p.id} aria-label={p.label || `Photo ${p.index + 1}`}
+          title={p.label} aria-pressed={i === position} onClick={() => setSelectedId(p.id)}
+          className={i === position ? 'active' : ''}><ProductImage product={product} index={p.index} thumbnail/></button>)}
+      </div>
+      <button className="gallery-arrow" aria-label="Next photo" onClick={() => move(1)}><Icon name="arrow" size={18}/></button>
+    </div>}
+    <div className="photo-caption" role="status">
+      {multiple && <span>{position + 1} / {gallery.length}</span>}{caption}
+    </div>
+  </div>
+}
+
 function ProductDetail({ product, saved, onSave, onClose }: { product: Product; saved: boolean; onSave: () => void; onClose: () => void }) {
-  const [photo, setPhoto] = useState(0)
-  const [photoKind, setPhotoKind] = useState('all')
-  const gallery = product.photos.map((p, i) => ({ ...p, index: i })).filter(p => photoKind === 'all' || (p.kind ?? 'catalog') === photoKind)
   const [notice, setNotice] = useState('')
   const share = async () => {
     const url = `${location.origin}/?product=${encodeURIComponent(product.id)}`
     try { await navigator.clipboard.writeText(url); setNotice('Product link copied') } catch { setNotice(url) }
   }
-  return <Modal title={product.name} onClose={onClose}><div className="detail-layout"><div><ProductImage product={product} full index={photo}/>
-    <p className="photo-caption">{[product.photos[photo]?.label, product.photos[photo]?.color, product.photos[photo]?.size, product.photos[photo]?.design].filter(Boolean).join(' · ')}</p>
-    {product.photos.length > 1 && <><div className="gallery-tabs" aria-label="Photo types">{[['all','All photos'],['variant','Colors & designs'],['real','Real photos']].filter(([kind]) => kind === 'all' || product.photos.some(p => p.kind === kind)).map(([kind, label]) => <button key={kind} className={photoKind === kind ? 'active' : ''} onClick={() => { setPhotoKind(kind); setPhoto(kind === 'all' ? 0 : product.photos.findIndex(p => p.kind === kind)) }}>{label}</button>)}</div><div className="gallery-options">{gallery.map(p => <button key={p.id} aria-label={p.label || `Photo ${p.index + 1}`} aria-pressed={photo === p.index} onClick={() => setPhoto(p.index)} className={photo === p.index ? 'active' : ''}><ProductImage product={product} index={p.index} thumbnail/><span>{p.label || `Photo ${p.index + 1}`}</span></button>)}</div></>}
-    </div><div className="detail-info"><span className="eyebrow">{product.category}{product.subcategory ? ` / ${product.subcategory}` : ''}</span><h2>{product.name}</h2><p className="detail-price">{money(product.sell_price)}</p><p className="availability">{product.available ? 'Available to enquire' : 'Currently sold out'}</p>
+  return <Modal title={product.name} onClose={onClose}><div className="detail-layout">
+    <ProductGallery product={product}/>
+    <div className="detail-info"><span className="eyebrow">{product.category}{product.subcategory ? ` / ${product.subcategory}` : ''}</span><h2>{product.name}</h2><p className="detail-price">{money(product.sell_price)}</p><p className="availability">{product.available ? 'Available to enquire' : 'Currently sold out'}</p>
     {product.description && <p className="description">{product.description}</p>}
     {productColors(product).length > 0 && <div className="detail-colors"><span className="eyebrow">COLORS</span><div>{productColors(product).map(color => <span key={color}>{color}</span>)}</div></div>}
     {productSizes(product).length > 0 && <div className="detail-colors"><span className="eyebrow">SIZES</span><div>{productSizes(product).map(size => <span key={size}>{size}</span>)}</div></div>}

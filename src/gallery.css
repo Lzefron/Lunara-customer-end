@@ -1,5 +1,79 @@
-.extra-filters{display:flex;align-items:center;gap:14px;margin:0 0 24px;color:#9b8a96;font-size:10px}.extra-filters label{display:flex;align-items:center;gap:8px}.extra-filters select{font-size:10px;border:1px solid #e9e3dd;border-radius:4px;padding:7px;background:#fffdfa;color:#67505f;max-width:135px}.extra-filters>button{font-size:9px;text-decoration:underline;color:#8c6c7e;margin-left:auto}.gallery-tabs{display:flex;gap:5px;margin:15px 0 10px}.gallery-tabs button{font-size:9px;padding:9px 11px;border:1px solid #e3d8df;border-radius:20px}.gallery-tabs button.active{background:#513b52;color:#fffaf5}.gallery-options{display:flex;gap:6px;overflow:auto;padding-bottom:6px}.gallery-options button{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:9px;border:1px solid #e3d8df;border-radius:4px;padding:10px}.gallery-options button.active{border-color:#98788f;background:#eee5ec}.photo-caption{font-size:11px;text-align:center;color:#9c8493;margin:12px 0}.gallery-options button svg{color:#a08597}@media(max-width:650px){.extra-filters{gap:10px;font-size:9px;flex-wrap:wrap;margin-bottom:20px}.extra-filters select{font-size:9px;max-width:120px}.extra-filters>button{font-size:8px}.gallery-tabs button{font-size:9px}}
-.gallery-options button{flex-direction:column;align-items:flex-start;padding:5px;min-width:84px;max-width:100px;white-space:normal;text-align:left}.gallery-options button .product-image{width:74px;height:74px;aspect-ratio:1;border-radius:3px}.gallery-options button>span{font-size:8px;line-height:1.5;padding:3px 1px}.gallery-options .image-placeholder span{display:none}.gallery-options .image-placeholder svg{width:24px;height:24px}
+.extra-filters{display:flex;align-items:center;gap:14px;margin:0 0 24px;color:#9b8a96;font-size:10px}.extra-filters label{display:flex;align-items:center;gap:8px}.extra-filters select{font-size:10px;border:1px solid #e9e3dd;border-radius:4px;padding:7px;background:#fffdfa;color:#67505f;max-width:135px}.extra-filters>button{font-size:9px;text-decoration:underline;color:#8c6c7e;margin-left:auto}@media(max-width:650px){.extra-filters{gap:10px;font-size:9px;flex-wrap:wrap;margin-bottom:20px}.extra-filters select{font-size:9px;max-width:120px}.extra-filters>button{font-size:8px}}
+
+/* The thumbnail strip must never determine the width of the photo column. */
+.detail-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.product-gallery, .detail-info { min-width: 0; overflow-wrap: anywhere; }
+.gallery-stage { touch-action: pan-y pinch-zoom; }
+.gallery-stage .product-image.full {
+  max-height: max(150px, 90dvh - 280px);
+}
+.gallery-stage .product-image.full img { object-fit: scale-down; }
+.gallery-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+.gallery-tabs button {
+  font-size: 10px;
+  padding: 9px 10px;
+  border: 1px solid #e3d8df;
+  border-radius: 20px;
+}
+.gallery-tabs button.active { background: var(--plum); color: #fffaf5; }
+.gallery-controls {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.gallery-arrow {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid #e3d8df;
+  border-radius: 50%;
+}
+.gallery-arrow:first-child svg { transform: rotate(180deg); }
+.gallery-arrow:hover { background: #eee5ec; }
+.gallery-options {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c7b5c2 transparent;
+  padding-bottom: 4px;
+}
+.gallery-options button {
+  flex: 0 0 64px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+.gallery-options button.active { border-color: #98788f; background: #eee5ec; }
+.gallery-options button:focus-visible { outline-offset: -2px; }
+.gallery-options .product-image { aspect-ratio: 1; border-radius: 3px; }
+.gallery-options .image-placeholder span { display: none; }
+.gallery-options .image-placeholder svg { width: 24px; height: 24px; }
+.photo-caption { text-align: center; font-size: 11px; color: #795f70; }
+.photo-caption:not(:empty) { margin-top: 6px; }
+.photo-caption span { font-variant-numeric: tabular-nums; margin-inline: 6px; }
+
+@media (max-width: 650px) {
+  .gallery-stage .product-image.full { max-height: clamp(130px, 93dvh - 240px, 380px); }
+  .gallery-tabs button { padding-inline: 7px; }
+  .gallery-options button { flex-basis: 56px; }
+}
+
+@media (max-height: 500px) {
+  .dialog:has(.product-gallery) { max-height: 96dvh; padding-block: 8px; }
+  .dialog:has(.product-gallery) .dialog-header { margin-bottom: 6px; }
+  .gallery-stage .product-image.full { max-height: max(100px, 96dvh - 195px); }
+  .gallery-tabs, .gallery-controls { margin-top: 6px; }
+  .gallery-options button { flex-basis: 48px; }
+}
 
 /* Photo-led discovery and expanded department navigation. */
 .category-row{overflow-x:auto;justify-content:flex-start;padding-bottom:12px;scrollbar-width:thin}.category{min-width:105px;flex:0 0 105px}.subcategories{max-height:180px;overflow-y:auto;flex-wrap:wrap}.extra-filters{flex-wrap:wrap}.load-more{margin:30px auto;display:flex}.hero-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:24px;width:100%}.hero-products button{border:0;background:#fffaf3;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px #54374d12;text-align:left;cursor:pointer;min-width:0}.hero-products button:first-child{grid-row:span 2;align-self:center;transform:rotate(-5deg)}.hero-products button span{display:block;padding:12px;font-size:12px}.hero-products .product-image{aspect-ratio:1}.hero-stamp{pointer-events:none}.editorial-banner{width:100%;height:100%;object-fit:cover;border-radius:24px;min-height:320px}.hero-art:has(.editorial-banner) .art-caption{background:#fff9;padding:6px 14px;border-radius:20px}.hero-art:has(.hero-products) .art-caption,.hero-art:has(.hero-products) .hero-stamp{display:none}@media(max-width:600px){.hero-products{padding:16px}.category{min-width:88px;flex-basis:88px}.extra-filters label{flex:1 1 140px}.hero-products button span{padding:8px;font-size:11px}}
